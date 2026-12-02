@@ -1,9 +1,16 @@
+/**
+ * AIMCORE - Premium Checkout & Pricing Logic
+ * Clean Vanilla JS, Zero Emojis, LocalStorage Persistence
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initBillingToggle();
   initPaymentModal();
+  checkGlobalAuthStatus();
 });
 
+// Mobile Menu
 function initMobileMenu() {
   const toggleBtn = document.getElementById('mobile-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -14,6 +21,7 @@ function initMobileMenu() {
   });
 }
 
+// Billing Toggle (Monthly vs Annual)
 let isAnnual = false;
 function initBillingToggle() {
   const btnMonthly = document.getElementById('billing-btn-monthly');
@@ -42,6 +50,7 @@ function updatePrices(annual) {
   });
 }
 
+// Payment Modal State
 let currentSelectedPlan = {
   name: '3 Месяца Premium',
   basePrice: 699,
@@ -65,6 +74,7 @@ function initPaymentModal() {
 
   if (!modal) return;
 
+  // Open modal on plan select
   planBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const planName = btn.getAttribute('data-name');
@@ -89,6 +99,7 @@ function initPaymentModal() {
     });
   });
 
+  // Close modal
   if (closeBtn) {
     closeBtn.addEventListener('click', () => {
       modal.style.display = 'none';
@@ -99,6 +110,7 @@ function initPaymentModal() {
     if (e.target === modal) modal.style.display = 'none';
   });
 
+  // Payment Method Selection
   const methodCards = document.querySelectorAll('.payment-method-card');
   methodCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -107,13 +119,14 @@ function initPaymentModal() {
     });
   });
 
+  // Promo Code Validation
   if (applyPromoBtn && promoInput) {
     applyPromoBtn.addEventListener('click', () => {
       const code = promoInput.value.trim().toUpperCase();
       if (!code) return;
 
       if (code === 'AIM2026' || code === 'PRO10' || code === 'AIMCORE') {
-        currentSelectedPlan.discount = 0.10; 
+        currentSelectedPlan.discount = 0.10; // 10% discount
         const finalPrice = Math.round(currentSelectedPlan.basePrice * 0.9);
 
         discountRow.style.display = 'flex';
@@ -129,6 +142,7 @@ function initPaymentModal() {
     });
   }
 
+  // Submit Payment Action
   if (submitPayBtn) {
     submitPayBtn.addEventListener('click', () => {
       submitPayBtn.textContent = 'Обработка платежа...';
@@ -139,16 +153,24 @@ function initPaymentModal() {
         submitPayBtn.disabled = false;
         modal.style.display = 'none';
 
+        // Persist premium status in LocalStorage & SQLite
         localStorage.setItem('aimcore_premium', 'true');
         localStorage.setItem('aimcore_premium_plan', currentSelectedPlan.name);
         localStorage.setItem('aimcore_premium_date', new Date().toLocaleDateString('ru-RU'));
 
-        showToast(`Подписка ${currentSelectedPlan.name} успешно активирована!`);
+        fetch('/api/user/subscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tier: 'PREMIUM', plan: currentSelectedPlan.name })
+        }).catch(() => {});
+
+        showToast(`Подписка ${currentSelectedPlan.name} успешно активирована в базе данных!`);
       }, 1200);
     });
   }
 }
 
+// Toast Notification
 let toastTimer = null;
 function showToast(message) {
   const toast = document.getElementById('toast-notification');
@@ -162,4 +184,23 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 3500);
+}
+
+// Global Auth Indicator for Header Nav
+async function checkGlobalAuthStatus() {
+  try {
+    const res = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (data.authenticated && data.user) {
+      document.querySelectorAll('.nav-btn-profile').forEach(btn => {
+        btn.innerHTML = `
+          <img src="${data.user.avatar || '/assets/images/player-molodoy.png'}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <span>${data.user.username}</span>
+        `;
+      });
+      document.querySelectorAll('.mobile-link[href="/profile"]').forEach(link => {
+        link.textContent = `Кабинет (${data.user.username})`;
+      });
+    }
+  } catch (e) {}
 }

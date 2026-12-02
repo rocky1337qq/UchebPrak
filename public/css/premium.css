@@ -1,9 +1,17 @@
+/* ==========================================================================
+   AIMCORE - Premium Page Stylesheet
+   Design Target: Esports Cyberpunk, Zero Harsh Borders, Fluid clamp() for 425px
+   ========================================================================== */
+
 .premium-page-main {
   padding-top: clamp(90px, 12vw, 130px);
   padding-bottom: clamp(60px, 10vw, 100px);
   min-height: 100vh;
 }
 
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
 .premium-hero {
   text-align: center;
   padding: clamp(20px, 5vw, 40px) 0 clamp(24px, 6vw, 40px);
@@ -49,13 +57,14 @@
   margin-bottom: clamp(24px, 5vw, 36px);
 }
 
+/* Billing Toggle (Monthly vs Annual) */
 .billing-toggle-wrap {
   display: inline-flex;
   align-items: center;
   background: rgba(21, 26, 36, 0.9);
-  padding: clamp(4px, 0.42vw, 6px);
+  padding: 6px;
   border-radius: 35px;
-  gap: clamp(4px, 0.42vw, 6px);
+  gap: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
@@ -71,7 +80,7 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: clamp(5px, 0.56vw, 8px);
+  gap: 8px;
   transition: all 0.25s ease;
 }
 
@@ -90,12 +99,15 @@
   font-size: 11px;
   background: linear-gradient(135deg, #00e5ff 0%, #25efbb 100%);
   color: #05101a;
-  padding: 3px clamp(5px, 0.56vw, 8px);
+  padding: 3px 8px;
   border-radius: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
+/* ==========================================================================
+   Pricing Cards Section
+   ========================================================================== */
 .pricing-cards-section {
   padding: clamp(30px, 6vw, 60px) 0;
 }
@@ -126,6 +138,7 @@
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 25px rgba(114, 152, 248, 0.15);
 }
 
+/* Featured / Popular Card Styling */
 .price-card.card-featured {
   background: linear-gradient(180deg, rgba(29, 38, 66, 0.95) 0%, rgba(18, 24, 38, 0.95) 100%);
   transform: scale(1.03);
@@ -148,7 +161,7 @@
   letter-spacing: 1px;
   color: #05101a;
   background: linear-gradient(135deg, #00e5ff 0%, #25efbb 100%);
-  padding: clamp(4px, 0.42vw, 6px) clamp(10px, 1.11vw, 16px);
+  padding: 6px 16px;
   border-radius: 20px;
   white-space: nowrap;
   box-shadow: 0 4px 15px rgba(0, 229, 255, 0.4);
@@ -166,12 +179,12 @@
 
 .plan-type {
   font-family: var(--font-russo);
-  font-size: clamp(11px, 0.9vw, 13px);
+  font-size: 13px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--text-gray-desc);
   display: block;
-  margin-bottom: clamp(4px, 0.42vw, 6px);
+  margin-bottom: 6px;
 }
 
 .plan-type.accent {
@@ -182,7 +195,7 @@
   font-family: var(--font-russo);
   font-size: clamp(24px, 5vw, 32px);
   color: var(--text-white);
-  margin-bottom: clamp(5px, 0.56vw, 8px);
+  margin-bottom: 8px;
 }
 
 .plan-desc {
@@ -193,6 +206,7 @@
   min-height: 42px;
 }
 
+/* Price Value */
 .price-box {
   padding: clamp(16px, 3.5vw, 22px) 0;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -221,7 +235,7 @@
 
 .price-period {
   font-family: var(--font-inter);
-  font-size: clamp(11px, 0.97vw, 14px);
+  font-size: 14px;
   color: var(--text-gray-desc);
   margin-left: 4px;
 }
@@ -231,9 +245,10 @@
   font-size: 12.5px;
   color: var(--accent-blue);
   display: block;
-  margin-top: clamp(4px, 0.42vw, 6px);
+  margin-top: 6px;
 }
 
+/* Features List inside Card */
 .plan-features-list {
   list-style: none;
   display: flex;
@@ -246,7 +261,7 @@
 .plan-features-list li {
   display: flex;
   align-items: flex-start;
-  gap: clamp(7px, 0.83vw, 12px);
+  gap: 12px;
   font-family: var(--font-inter);
   font-size: clamp(13px, 3vw, 14.5px);
   line-height: 1.45;
@@ -273,6 +288,9 @@
   cursor: pointer;
 }
 
+/* ==========================================================================
+   Privileges Grid Section
+   ========================================================================== */
 .privileges-section {
   padding: clamp(40px, 8vw, 80px) 0;
 }
@@ -291,7 +309,7 @@
   padding: clamp(20px, 4vw, 28px);
   display: flex;
   flex-direction: column;
-  gap: clamp(7px, 0.83vw, 12px);
+  gap: 12px;
   transition: transform 0.25s ease, background 0.25s ease;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
@@ -324,18 +342,19 @@
   color: var(--text-gray-desc);
 }
 
+/* ==========================================================================
+   Comparison Table Section
+   ========================================================================== */
 .comparison-section {
   padding: clamp(40px, 7vw, 70px) 0 clamp(60px, 10vw, 90px);
 }
 
 .comparison-table-wrap {
-  width: 100%;
   max-width: 860px;
   margin: clamp(24px, 5vw, 40px) auto 0;
   background: rgba(21, 26, 36, 0.8);
   border-radius: clamp(18px, 4vw, 26px);
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
@@ -392,6 +411,9 @@
   color: rgba(255, 255, 255, 0.2);
 }
 
+/* ==========================================================================
+   Payment Modal Dialog
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   top: 0;
@@ -440,7 +462,7 @@
 
 .modal-subtitle {
   font-family: var(--font-inter);
-  font-size: clamp(11px, 0.9vw, 13px);
+  font-size: 13px;
   color: var(--accent-blue);
   margin-top: 3px;
 }
@@ -456,7 +478,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(12px, 1.11vw, 16px);
+  font-size: 16px;
   transition: all 0.2s ease;
 }
 
@@ -482,14 +504,14 @@
 .payment-methods-grid {
   display: flex;
   flex-direction: column;
-  gap: clamp(6px, 0.69vw, 10px);
+  gap: 10px;
 }
 
 .payment-method-card {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 0.97vw, 14px);
-  padding: clamp(7px, 0.83vw, 12px) clamp(10px, 1.11vw, 16px);
+  gap: 14px;
+  padding: 12px 16px;
   background: rgba(255, 255, 255, 0.04);
   border: none;
   border-radius: 14px;
@@ -538,31 +560,32 @@
 .method-name {
   font-family: var(--font-inter);
   font-weight: 600;
-  font-size: clamp(11px, 0.97vw, 14px);
+  font-size: 14px;
   color: var(--text-white);
 }
 
 .method-sub {
   font-family: var(--font-inter);
-  font-size: clamp(11px, 0.83vw, 12px);
+  font-size: 12px;
   color: var(--text-gray-desc);
 }
 
+/* Promo Code Input */
 .promo-box {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.42vw, 6px);
+  gap: 6px;
 }
 
 .promo-label {
   font-family: var(--font-inter);
-  font-size: clamp(11px, 0.9vw, 13px);
+  font-size: 13px;
   color: var(--text-gray-light);
 }
 
 .promo-input-group {
   display: flex;
-  gap: clamp(5px, 0.56vw, 8px);
+  gap: 8px;
 }
 
 .promo-input {
@@ -570,7 +593,7 @@
   background: rgba(10, 14, 23, 0.85);
   border: none;
   border-radius: 12px;
-  padding: clamp(6px, 0.69vw, 10px) clamp(8px, 0.97vw, 14px);
+  padding: 10px 14px;
   font-family: var(--font-inter);
   font-size: 13.5px;
   color: var(--text-white);
@@ -582,14 +605,14 @@
 }
 
 .btn-apply-promo {
-  padding: clamp(6px, 0.69vw, 10px) clamp(10px, 1.11vw, 16px);
+  padding: 10px 16px;
   border-radius: 12px;
-  font-size: clamp(11px, 0.9vw, 13px);
+  font-size: 13px;
 }
 
 .promo-status {
   font-family: var(--font-inter);
-  font-size: clamp(11px, 0.83vw, 12px);
+  font-size: 12px;
   min-height: 16px;
 }
 
@@ -601,13 +624,14 @@
   color: #ff5252;
 }
 
+/* Summary Box */
 .payment-summary-box {
   background: rgba(10, 14, 23, 0.6);
   border-radius: 14px;
-  padding: clamp(8px, 0.97vw, 14px) clamp(11px, 1.25vw, 18px);
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 0.56vw, 8px);
+  gap: 8px;
 }
 
 .summary-row {
@@ -630,20 +654,20 @@
 
 .summary-row.total-row {
   font-family: var(--font-russo);
-  font-size: clamp(12px, 1.11vw, 16px);
+  font-size: 16px;
   color: var(--text-white);
 }
 
 .total-amount {
-  font-size: clamp(16px, 1.53vw, 22px);
+  font-size: 22px;
   color: var(--accent-cyan);
 }
 
 .btn-pay-action {
   width: 100%;
-  padding: clamp(9px, 1.04vw, 15px);
+  padding: 15px;
   border-radius: 16px;
-  font-size: clamp(11px, 1.04vw, 15px);
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -655,6 +679,9 @@
   text-align: center;
 }
 
+/* ==========================================
+   Responsive Adaptability (Fluid clamp() & 425px)
+   ========================================================================== */
 @media (max-width: 900px) {
   .pricing-grid {
     grid-template-columns: 1fr;
@@ -690,9 +717,10 @@
   }
 }
 
+/* Critical 425px Mobile Viewport */
 @media (max-width: 425px) {
   .container {
-    padding: 0 clamp(8px, 0.97vw, 14px);
+    padding: 0 14px;
   }
 
   .premium-hero-badge {
@@ -701,30 +729,30 @@
   }
 
   .price-card {
-    padding: clamp(13px, 1.53vw, 22px) clamp(10px, 1.11vw, 16px);
+    padding: 22px 16px;
     border-radius: 20px;
   }
 
   .plan-name {
-    font-size: clamp(17px, 1.67vw, 24px);
+    font-size: 24px;
   }
 
   .price-amount {
-    font-size: clamp(29px, 2.78vw, 40px);
+    font-size: 40px;
   }
 
   .billing-toggle-btn {
-    font-size: clamp(11px, 0.83vw, 12px);
-    padding: clamp(5px, 0.56vw, 8px) clamp(6px, 0.69vw, 10px);
+    font-size: 12px;
+    padding: 8px 10px;
   }
 
   .discount-pill {
     font-size: 10px;
-    padding: 2px clamp(4px, 0.35vw, 5px);
+    padding: 2px 5px;
   }
 
   .privilege-card {
-    padding: clamp(11px, 1.25vw, 18px) clamp(8px, 0.97vw, 14px);
+    padding: 18px 14px;
   }
 
   .modal-card {
@@ -733,16 +761,6 @@
 
   .modal-header,
   .modal-body {
-    padding: clamp(10px, 1.11vw, 16px) clamp(8px, 0.97vw, 14px);
+    padding: 16px 14px;
   }
-}
-
-@media (max-width: 1024px) {
-  .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .comparison-table-wrap { overflow-x: auto; }
-}
-
-@media (max-width: 768px) {
-  .pricing-grid { grid-template-columns: 1fr; }
-  .payment-methods-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

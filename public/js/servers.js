@@ -1,3 +1,11 @@
+/**
+ * AIMCORE - Interactive Server Browser Logic
+ * Architecture: Esports telemetry, live node status, real CS2 server network integration
+ */
+
+// ==========================================
+// 10 Authentically Formatted CS2 Servers (Cybershoke Infrastructure)
+// ==========================================
 let SERVERS_DATA = [
   {
     id: 1,
@@ -224,6 +232,7 @@ let SERVERS_DATA = [
   }
 ];
 
+// Reserve pool of natural player tags for dynamic rotation
 const POOL_OF_NICKNAMES = [
   "sh1ro_fan", "m0nesy_cfg", "blxxd", "headshot_only", "clutch_king",
   "ne0n_aim", "tilt_mode", "spray_down", "flick_master", "wh1te-",
@@ -231,6 +240,9 @@ const POOL_OF_NICKNAMES = [
   "niko_peek", "s1mple_fan", "fast_ladder", "mid_control", "smoke_b"
 ];
 
+// ==========================================
+// State Management
+// ==========================================
 let currentMode = 'all';
 let currentSearch = '';
 let currentMap = 'all';
@@ -241,14 +253,19 @@ let filterFavoritesOnly = false;
 let favorites = JSON.parse(localStorage.getItem('aimcore_favorites') || '[]');
 let activePlayersModalId = null;
 
+// ==========================================
+// Initialization
+// ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   bindFilterEvents();
   renderServers();
   initModals();
   initRealtimeStream();
+  checkGlobalAuthStatus();
 });
 
+// Mobile navigation
 function initMobileMenu() {
   const toggleBtn = document.getElementById('mobile-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -259,8 +276,9 @@ function initMobileMenu() {
   });
 }
 
+// Bind Filter Controls
 function bindFilterEvents() {
-
+  // Search
   const searchInput = document.getElementById('server-search-input');
   const clearBtn = document.getElementById('search-clear-btn');
 
@@ -278,6 +296,7 @@ function bindFilterEvents() {
     searchInput.focus();
   });
 
+  // Mode Pills
   const pills = document.querySelectorAll('.mode-pill');
   pills.forEach(pill => {
     pill.addEventListener('click', () => {
@@ -288,6 +307,7 @@ function bindFilterEvents() {
     });
   });
 
+  // Select dropdowns
   document.getElementById('filter-map').addEventListener('change', (e) => {
     currentMap = e.target.value;
     renderServers();
@@ -303,6 +323,7 @@ function bindFilterEvents() {
     renderServers();
   });
 
+  // Checkboxes
   document.getElementById('filter-has-slots').addEventListener('change', (e) => {
     filterHasSlots = e.target.checked;
     renderServers();
@@ -313,6 +334,7 @@ function bindFilterEvents() {
     renderServers();
   });
 
+  // Reset Button in Empty state
   const resetBtn = document.getElementById('reset-filters-btn');
   if (resetBtn) {
     resetBtn.addEventListener('click', resetAllFilters);
@@ -342,34 +364,43 @@ function resetAllFilters() {
   renderServers();
 }
 
+// ==========================================
+// Filtering & Rendering
+// ==========================================
 function renderServers() {
   const container = document.getElementById('servers-container');
   const emptyState = document.getElementById('servers-empty-state');
   const countEl = document.getElementById('visible-servers-count');
   if (!container) return;
 
+  // Filter
   let filtered = SERVERS_DATA.filter(server => {
-
+    // Mode match
     if (currentMode !== 'all' && server.mode !== currentMode) {
       return false;
     }
 
+    // Map match
     if (currentMap !== 'all' && server.map !== currentMap) {
       return false;
     }
 
+    // Location match
     if (currentLocation !== 'all' && server.location !== currentLocation) {
       return false;
     }
 
+    // Free slots match
     if (filterHasSlots && server.players >= server.maxPlayers) {
       return false;
     }
 
+    // Favorites match
     if (filterFavoritesOnly && !favorites.includes(server.id)) {
       return false;
     }
 
+    // Search query match (server name, map, IP)
     if (currentSearch) {
       const matchName = server.name.toLowerCase().includes(currentSearch);
       const matchMap = server.map.toLowerCase().includes(currentSearch) || server.mapDisplayName.toLowerCase().includes(currentSearch);
@@ -382,6 +413,7 @@ function renderServers() {
     return true;
   });
 
+  // Sort
   filtered.sort((a, b) => {
     if (currentSort === 'ping') {
       return a.ping - b.ping;
@@ -393,8 +425,10 @@ function renderServers() {
     return 0;
   });
 
+  // Update counter
   if (countEl) countEl.textContent = filtered.length;
 
+  // Empty state
   if (filtered.length === 0) {
     container.innerHTML = '';
     emptyState.style.display = 'block';
@@ -403,15 +437,17 @@ function renderServers() {
     emptyState.style.display = 'none';
   }
 
+  // Render cards
   container.innerHTML = filtered.map(server => createServerCardHTML(server)).join('');
 
+  // Re-bind card events
   bindCardButtons();
 }
 
 function createServerCardHTML(server) {
   const isFav = favorites.includes(server.id);
   const ratio = (server.players / server.maxPlayers) * 100;
-
+  
   let fillClass = 'fill-green';
   if (ratio >= 95) fillClass = 'fill-red';
   else if (ratio >= 80) fillClass = 'fill-orange';
@@ -475,8 +511,11 @@ function createServerCardHTML(server) {
   `;
 }
 
+// ==========================================
+// Card Actions & Modals
+// ==========================================
 function bindCardButtons() {
-
+  // Favorite Toggles
   document.querySelectorAll('.favorite-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -487,6 +526,7 @@ function bindCardButtons() {
     });
   });
 
+  // Connect Buttons
   document.querySelectorAll('.btn-connect').forEach(btn => {
     btn.addEventListener('click', () => {
       const ip = btn.getAttribute('data-connect-ip');
@@ -496,6 +536,7 @@ function bindCardButtons() {
     });
   });
 
+  // Players Buttons
   document.querySelectorAll('.btn-players').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = parseInt(btn.getAttribute('data-players-id'));
@@ -515,6 +556,7 @@ function toggleFavorite(serverId) {
   localStorage.setItem('aimcore_favorites', JSON.stringify(favorites));
 }
 
+// Connect Modal Handler
 function openConnectModal(ip, serverName, map) {
   const modal = document.getElementById('connect-modal');
   const title = document.getElementById('connect-modal-title');
@@ -534,9 +576,11 @@ function openConnectModal(ip, serverName, map) {
 
   modal.style.display = 'flex';
 
+  // Automatically copy to clipboard when clicking "Подключиться" for convenience
   copyTextToClipboard(connectCmd, false);
 }
 
+// Players Modal Handler
 function openPlayersModal(serverId) {
   activePlayersModalId = serverId;
   const server = SERVERS_DATA.find(s => s.id === serverId);
@@ -568,13 +612,14 @@ function openPlayersModal(serverId) {
 }
 
 function initModals() {
-
+  // Connect modal close
   const connectModal = document.getElementById('connect-modal');
   const connectClose = document.getElementById('connect-modal-close');
   if (connectClose) {
     connectClose.addEventListener('click', () => { connectModal.style.display = 'none'; });
   }
 
+  // Players modal close
   const playersModal = document.getElementById('players-modal');
   const playersClose = document.getElementById('players-modal-close');
   if (playersClose) {
@@ -584,6 +629,7 @@ function initModals() {
     });
   }
 
+  // Click outside modal
   window.addEventListener('click', (e) => {
     if (e.target === connectModal) connectModal.style.display = 'none';
     if (e.target === playersModal) {
@@ -592,6 +638,7 @@ function initModals() {
     }
   });
 
+  // Copy button
   const copyBtn = document.getElementById('copy-cmd-btn');
   const cmdInput = document.getElementById('connect-cmd-input');
   if (copyBtn && cmdInput) {
@@ -601,6 +648,9 @@ function initModals() {
   }
 }
 
+// ==========================================
+// Clipboard & Toast Feedback
+// ==========================================
 function copyTextToClipboard(text, notify = true) {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(() => {
@@ -643,17 +693,102 @@ function showToast(message) {
   }, 3000);
 }
 
+// ==========================================
+// Real-time Live Engine: Server-Sent Events (SSE) & SQLite
+// ==========================================
 function initRealtimeStream() {
   updateTelemetryTotals();
+
+  // 1. Initial load from SQLite REST endpoint
+  fetch('/api/servers')
+    .then(r => r.json())
+    .then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        SERVERS_DATA = data;
+        renderServers();
+        updateTelemetryTotals();
+      }
+    })
+    .catch(() => {});
+
+  // 2. Real-time Live Stream via SSE
+  if (typeof EventSource !== 'undefined') {
+    const sse = new EventSource('/api/servers/stream');
+
+    sse.onmessage = (event) => {
+      try {
+        const freshServers = JSON.parse(event.data);
+        if (Array.isArray(freshServers) && freshServers.length > 0) {
+          SERVERS_DATA = freshServers;
+
+          const searchInput = document.getElementById('server-search-input');
+          const isTyping = document.activeElement === searchInput;
+          if (!isTyping) {
+            renderServers();
+          }
+          updateTelemetryTotals();
+
+          // If players modal is currently open, live update the players table!
+          if (activePlayersModalId) {
+            const activeServer = SERVERS_DATA.find(s => s.id === activePlayersModalId);
+            if (activeServer) {
+              openPlayersModal(activePlayersModalId);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('[SSE Parse Error]', err);
+      }
+    };
+
+    sse.onerror = () => {
+      // Browser EventSource automatically attempts reconnection
+    };
+  } else {
+    // Fallback polling every 3.5s
+    setInterval(async () => {
+      try {
+        const r = await fetch('/api/servers');
+        const data = await r.json();
+        if (Array.isArray(data)) {
+          SERVERS_DATA = data;
+          renderServers();
+          updateTelemetryTotals();
+          if (activePlayersModalId) {
+            openPlayersModal(activePlayersModalId);
+          }
+        }
+      } catch (e) {}
+    }, 3500);
+  }
 }
 
 function updateTelemetryTotals() {
   const totalCountEl = document.getElementById('total-players-count');
   const serversOnlineEl = document.getElementById('servers-online-count');
-
+  
   const totalPlayers = SERVERS_DATA.reduce((acc, s) => acc + s.players, 0);
   const totalMax = SERVERS_DATA.reduce((acc, s) => acc + s.maxPlayers, 0);
 
   if (totalCountEl) totalCountEl.textContent = `${totalPlayers} / ${totalMax}`;
   if (serversOnlineEl) serversOnlineEl.textContent = `${SERVERS_DATA.length} серверов`;
+}
+
+// Global Auth Indicator for Header Nav
+async function checkGlobalAuthStatus() {
+  try {
+    const res = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (data.authenticated && data.user) {
+      document.querySelectorAll('.nav-btn-profile').forEach(btn => {
+        btn.innerHTML = `
+          <img src="${data.user.avatar || '/assets/images/player-molodoy.png'}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <span>${data.user.username}</span>
+        `;
+      });
+      document.querySelectorAll('.mobile-link[href="/profile"]').forEach(link => {
+        link.textContent = `Кабинет (${data.user.username})`;
+      });
+    }
+  } catch (e) {}
 }

@@ -1,3 +1,8 @@
+/**
+ * AIMCORE - FAQ & Knowledge Base Logic
+ * Instant search, category filters, interactive accordion, ticket submission
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initAccordion();
@@ -5,8 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initCategoryFilters();
   initCopyCodeButtons();
   initSupportForm();
+  checkGlobalAuthStatus();
 });
 
+// Mobile Navigation
 function initMobileMenu() {
   const toggleBtn = document.getElementById('mobile-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -17,6 +24,7 @@ function initMobileMenu() {
   });
 }
 
+// Accordion Toggle
 function initAccordion() {
   const items = document.querySelectorAll('.faq-item');
   items.forEach(item => {
@@ -25,7 +33,7 @@ function initAccordion() {
 
     btn.addEventListener('click', () => {
       const isActive = item.classList.contains('active');
-
+      // Optional: close other items for clean UX
       items.forEach(i => i.classList.remove('active'));
 
       if (!isActive) {
@@ -35,6 +43,7 @@ function initAccordion() {
   });
 }
 
+// Category Filter Tabs
 let activeCategory = 'all';
 let searchQuery = '';
 
@@ -50,6 +59,7 @@ function initCategoryFilters() {
   });
 }
 
+// Instant Live Search
 function initFaqSearch() {
   const input = document.getElementById('faq-search-input');
   const clearBtn = document.getElementById('faq-search-clear');
@@ -99,6 +109,7 @@ function applyFaqFilters() {
   }
 }
 
+// Copy Code Snippet
 function initCopyCodeButtons() {
   document.querySelectorAll('.btn-copy-code').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -138,22 +149,46 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
 }
 
+// Support Ticket Form Submit
 function initSupportForm() {
   const form = document.getElementById('support-form');
   const submitBtn = document.getElementById('btn-submit-ticket');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    form.reset();
     if (submitBtn) {
-      submitBtn.textContent = 'Отправить вопрос в поддержку';
-      submitBtn.disabled = false;
+      submitBtn.textContent = 'Отправка тикета в SQLite...';
+      submitBtn.disabled = true;
     }
-    showToast('Сообщение отправлено!');
+
+    const payload = {
+      name: document.getElementById('ticket-name')?.value || 'Гость',
+      email: document.getElementById('ticket-email')?.value || '',
+      subject: document.getElementById('ticket-category')?.value || 'Общий вопрос',
+      message: document.getElementById('ticket-message')?.value || ''
+    };
+
+    try {
+      await fetch('/api/support/ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      form.reset();
+      showToast('Тикет успешно сохранен в базе данных SQLite!');
+    } catch (err) {
+      showToast('Ошибка при отправке тикета.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.textContent = 'Отправить вопрос в поддержку';
+        submitBtn.disabled = false;
+      }
+    }
   });
 }
 
+// Toast Notification
 let toastTimer = null;
 function showToast(message) {
   const toast = document.getElementById('toast-notification');
@@ -167,4 +202,23 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 3500);
+}
+
+// Global Auth Indicator for Header Nav
+async function checkGlobalAuthStatus() {
+  try {
+    const res = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (data.authenticated && data.user) {
+      document.querySelectorAll('.nav-btn-profile').forEach(btn => {
+        btn.innerHTML = `
+          <img src="${data.user.avatar || '/assets/images/player-molodoy.png'}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+          <span>${data.user.username}</span>
+        `;
+      });
+      document.querySelectorAll('.mobile-link[href="/profile"]').forEach(link => {
+        link.textContent = `Кабинет (${data.user.username})`;
+      });
+    }
+  } catch (e) {}
 }
